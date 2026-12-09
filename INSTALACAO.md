@@ -4,24 +4,13 @@ Este cliente precisa de uma instalação **autorizada e compatível do MV Editor
 
 ## Compatibilidade
 
-A referência testada para os complementos é **MV Editor 2020.006.09, Java 7 e Tomcat 7.0.65**. O SHA-256 esperado do `liberty-developer-core-1.0-SNAPSHOT.jar` original é:
-
-```text
-947355f069a3d7a42f1cf20e994448d4e61a9d7e4b57704263fd652c8d79d708
-```
+A referência testada para os complementos é **MV Editor 2020.006.09, Java 7 e Tomcat 7.0.65**.
 
 Outras versões exigem avaliação. Os instaladores dos complementos recusam outro hash; não retire a verificação nem copie JARs de outro servidor para forçá-la. O HTML usa os serviços AMF do MV já instalado.
 
-## 1. Conferir o pacote e preparar backup
+## 1. Preparar backup
 
-Baixe **Code → Download ZIP** ou o código da Release e extraia em uma pasta de manutenção. Antes de alterar qualquer arquivo, na raiz extraída execute:
-
-```bash
-sha256sum -c SHA256SUMS
-node verificar-assinatura.cjs  # opcional; requer Node.js 18+
-```
-
-Compare o fingerprint da chave pública com um valor recebido diretamente do autor. Uma configuração personalizada deixará de coincidir com o manifesto assinado, por isso guarde uma cópia original conferida. Leia `LICENCA.txt`, `AUTORIA.txt` e `TERCEIROS.md` antes de redistribuir.
+Baixe **Code → Download ZIP** ou o código da Release e extraia em uma pasta de manutenção. Leia `LICENCA.txt`, `AUTORIA.txt` e `TERCEIROS.md` antes de redistribuir.
 
 Faça backup da pasta HTML anterior, do descritor do contexto e dos arquivos do MV que os complementos possam alterar. Guarde também os caminhos de backup informados pelos instaladores.
 
@@ -33,14 +22,13 @@ Identifique a instância Tomcat que atende ao MV original e o seu `catalina.base
 ps -eo pid,args | grep '[o]rg.apache.catalina.startup.Bootstrap'
 ```
 
-Localize o diretório `forms` do MV, o JAR em `forms/WEB-INF/lib/` e confira seu hash. Ajuste os caminhos de exemplo:
+Localize o diretório `forms` do MV e o JAR em `forms/WEB-INF/lib/`. Ajuste os caminhos de exemplo:
 
 ```bash
 MV_FORMS=/CAMINHO/DO/MV/forms
 MV_TOMCAT=/CAMINHO/DA/INSTANCIA/TOMCAT
 MV_HTML=/CAMINHO/PARA/mveditor-html
 MV_PACOTE=/CAMINHO/DO/PACOTE/EXTRAIDO
-sha256sum "$MV_FORMS/WEB-INF/lib/liberty-developer-core-1.0-SNAPSHOT.jar"
 ```
 
 Copie **`mveditor-html/` inteira**, incluindo `vendor/` e `WEB-INF/`, para `$MV_HTML`. O `index.html` deve ficar diretamente nessa pasta. Publique o cliente em um contexto separado, sem substituir o aplicativo original.
@@ -68,7 +56,6 @@ MV_LIB=/CAMINHO/DO/MV/forms/WEB-INF/lib
 MV_JAVA=/CAMINHO/DO/JAVA/bin/java
 MV_PACOTE="$PWD"
 "$MV_JAVA" -cp "$MV_LIB/*" groovy.ui.GroovyMain ferramentas/CompilarPaginacao.groovy "$MV_LIB" "$MV_PACOTE"
-(cd complementos/paginas && sha256sum -c payload.sha256)
 ```
 
 Use o Java compatível com a instalação. A compilação não instala nem modifica o servidor; se a pasta gerada `classes/` já existir, use outra cópia extraída para repetir. Antes de qualquer alteração, rode os instaladores **sem `--apply`** para conferir compatibilidade:

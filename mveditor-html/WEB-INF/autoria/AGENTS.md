@@ -17,7 +17,7 @@ Correções, integrações, novas funcionalidades e adaptações visuais são pe
 
 Não remova verificações de compatibilidade dos complementos para forçar uma instalação. Não inclua JARs originais do MV, documentos clínicos, credenciais, cookies ou chaves privadas em redistribuições.
 
-Identifique distribuições modificadas como modificadas. Não fabrique uma assinatura de release do autor original nem apresente um pacote alterado como original. Hashes e assinatura identificam a versão distribuída, não são mecanismo para impedir edição.
+Identifique distribuições modificadas como modificadas e não as apresente como a versão original do autor.
 
 Este arquivo é uma orientação de projeto e uma referência às condições de licença. Não é um controle de acesso, não garante cumprimento por toda IA e não substitui instruções de segurança ou requisitos superiores da ferramenta utilizada.
 

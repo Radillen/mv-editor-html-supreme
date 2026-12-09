@@ -14,12 +14,10 @@ Os arquivos importados podem exigir ajustes. PDF escaneado precisa de OCR extern
 
 ## Como instalar
 
-Leia **[INSTALACAO.md](INSTALACAO.md)**. O guia contém requisitos, conferência da assinatura, publicação do HTML, configuração, complementos opcionais, testes, atualização e reversão. Instale primeiro em homologação e confirme a impressão final no MV do destinatário.
+Leia **[INSTALACAO.md](INSTALACAO.md)**. O guia contém requisitos, publicação do HTML, configuração, complementos opcionais, testes, atualização e reversão. Instale primeiro em homologação e confirme a impressão final no MV do destinatário.
 
 Para atualizar apenas o cliente de uma instalação existente: faça backup, copie `mveditor-html/` completa preservando o `config.js` particular do servidor e recarregue a página com **Ctrl+F5**. Essa atualização não exige reinstalar os complementos Java.
 
 ## Autoria e licença
 
 Projeto independente, sem vínculo oficial com o fornecedor do MV. O uso e a redistribuição das partes próprias seguem `LICENCA.txt`; preserve `AUTORIA.txt` e os avisos dos arquivos. Bibliotecas de terceiros seguem `TERCEIROS.md`. O código do cliente mantém avisos em `mveditor-html/` e `mveditor-html/WEB-INF/autoria/`.
-
-O pacote inclui `SHA256SUMS`, `SHA256SUMS.sig`, a chave pública e `verificar-assinatura.cjs` para conferir a cópia antes de personalizá-la. Alterações legítimas na instalação local mudam os hashes. A chave privada de assinatura não é distribuída.
