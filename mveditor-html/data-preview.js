@@ -26,16 +26,17 @@ function fieldSQL(field,config){return list(config?.propertyConfigurations).filt
 root.MVDataPreviewModel={createStore,answers,scalarValue,fieldSQL};if(typeof module!=='undefined')module.exports=root.MVDataPreviewModel;
 if(typeof document==='undefined'||!document.getElementById('editingTools'))return;
 const $=id=>document.getElementById(id),store=createStore(),localFields=new Map();let enabled=true,params=null,layoutId=null;
-const bar=document.createElement('div');bar.className='editorDataPreview';bar.innerHTML='<label><input type="checkbox" id="editorPreviewData"> Prévia dos dados</label><button id="editorPreviewParams">Parâmetros da prévia…</button><button id="editorPreviewUseTest">Usar parâmetros do Teste</button><button id="editorPreviewRefresh">Atualizar dados</button><span id="editorPreviewStatus" role="status">Somente visualização</span>';$('editingTools').append(bar);
+const bar=document.createElement('div');bar.className='editorDataPreview';bar.innerHTML='<button type="button" id="editorPreviewData" aria-pressed="false">Ligar prévia dos dados</button><div class="editorPreviewActions"><button type="button" id="editorPreviewParams">Configurar parâmetros</button><button type="button" id="editorPreviewRefresh">Atualizar dados</button></div><span id="editorPreviewStatus" role="status">Somente visualização</span>';$('editingTools').append(bar);
 const info=s=>$('editorPreviewStatus').textContent=s;
 const client=()=>root.MVGetClient();
 function context(){return root.MVEditor.context();}
 function eligible(){const c=context();return !!c.id&&!!c.documentId&&c.layoutType?.data!=='RELATORIO';}
 function typed(rows){return root.MVAMF.type(list(rows).map(p=>root.MVAMF.type({data:p.data,label:p.label??null},'mv.editor.core.data.DataLabel')),'flex.messaging.io.ArrayCollection');}
-function parameters(){const rows=list(params||root.MVTestParameters.current()).map(p=>({data:p.data,label:p.label})),c=context();const map=new Map(rows.map(p=>[p.data,p.label]));map.set('PAR_CD_DOCUMENTO',String(c.documentId));if(!map.get('PAR_SISTEMA'))map.set('PAR_SISTEMA','MVPEP');if(!map.get('PAR_INTERNO_MODO_VERSAO'))map.set('PAR_INTERNO_MODO_VERSAO','TESTE');return typed([...map].map(([data,label])=>({data,label})));}
-function label(){const value=list(params||root.MVTestParameters.current()).find(p=>p.data==='PAR_CD_ATENDIMENTO')?.label;return 'Prévia'+(value?' • atendimento '+value:'');}
+function selectedParameters(){if(!params){const values=new Map(list(root.MVTestParameters.current()).map(p=>[p.data,p.label]));for(const [key,value] of Object.entries(root.MV_CONFIG?.testParameterDefaults||{}))values.set(key,value);params=typed([...values].map(([data,label])=>({data,label})));}return params;}
+function parameters(){const rows=list(selectedParameters()).map(p=>({data:p.data,label:p.label})),c=context();const map=new Map(rows.map(p=>[p.data,p.label]));map.set('PAR_CD_DOCUMENTO',String(c.documentId));if(!map.get('PAR_SISTEMA'))map.set('PAR_SISTEMA','MVPEP');if(!map.get('PAR_INTERNO_MODO_VERSAO'))map.set('PAR_INTERNO_MODO_VERSAO','TESTE');return typed([...map].map(([data,label])=>({data,label})));}
+function label(){const value=list(selectedParameters()).find(p=>p.data==='PAR_CD_ATENDIMENTO')?.label;return 'Prévia'+(value?' • atendimento '+value:'');}
 function paint(){root.MVEditor.repaint();}
-function controls(){const active=eligible();$('editorPreviewData').checked=active&&enabled;$('editorPreviewData').disabled=!active;for(const id of ['editorPreviewParams','editorPreviewUseTest'])$(id).disabled=!active;$('editorPreviewRefresh').disabled=!active||!enabled;}
+function controls(){const active=eligible(),toggle=$('editorPreviewData');toggle.setAttribute('aria-pressed',String(active&&enabled));toggle.textContent=active&&enabled?'Prévia ligada — desligar':'Ligar prévia dos dados';toggle.disabled=!active;$('editorPreviewParams').disabled=!active;$('editorPreviewRefresh').disabled=!active||!enabled;}
 async function refresh(){
  controls();if(!enabled||!eligible())return;
  const c=context(),ticket=store.begin(c.id);paint();info('Carregando '+label().toLowerCase()+'…');
@@ -66,10 +67,9 @@ async function fieldChanged(field){
   store.put(ticket,field.id,value);paint();info(label()+' • valor do novo campo carregado');
  }catch(error){if(ticket===store.ticket())info('Prévia do campo: '+error.message);}
 }
-$('editorPreviewData').onchange=()=>{enabled=$('editorPreviewData').checked;if(enabled){if(!params)params=typed(root.MVTestParameters.current());refresh();}else{store.clear();paint();controls();info('Prévia desativada');}};
+$('editorPreviewData').onclick=async()=>{enabled=!enabled;controls();if(enabled){selectedParameters();await refresh();}else{store.clear();paint();info('Prévia desativada');}};
 $('editorPreviewRefresh').onclick=refresh;
-$('editorPreviewUseTest').onclick=()=>{params=typed(root.MVTestParameters.current());store.clear();paint();if(enabled)refresh();else info('Parâmetros do Teste copiados. Ative a prévia para visualizar.');};
-$('editorPreviewParams').onclick=()=>root.MVTestParameters.open({values:params||root.MVTestParameters.current(),onApply:async values=>{params=typed(values);store.clear();paint();if(enabled)await refresh();else info('Parâmetros da prévia atualizados.');},onCancel(){}}).catch(error=>info(error.message));
+$('editorPreviewParams').onclick=()=>root.MVTestParameters.open({values:selectedParameters(),onApply:async values=>{params=typed(values);store.clear();paint();if(enabled)await refresh();else info('Parâmetros da prévia atualizados.');},onCancel(){}}).catch(error=>info(error.message));
 document.addEventListener('mv-layout-load',()=>{const c=context();{if(String(layoutId)!==String(c.id))localFields.clear();layoutId=c.id;store.clear();if(!eligible()){info('Prévia disponível na Tela');}else if(enabled)refresh();else info('Somente visualização');}controls();});
 root.MVDataPreview={refresh,fieldChanged};root.MVEditor.setDataPreview(node=>enabled&&eligible()&&String(store.scope())===String(context().id)?store.get(node):undefined);controls();
 })(globalThis);

@@ -1,4 +1,3 @@
-/* Copyright (c) 2026 Rodrigo Amorim Dillemburg. Interface HTML e melhorias. Veja LICENCA.txt e TERCEIROS.md. */
 (function(root){
 'use strict';
 function itemFromNode(node){
@@ -30,6 +29,41 @@ function filterFields(nodes,query){
  }
  return result;
 }
+function filterDocuments(nodes,query){
+ const term=searchText(query);if(!term)return list(nodes);
+ const result=[];
+ for(const node of list(nodes)){
+  if(node.itemType==='DOC'||(node.instance?.$amfType||node.$amfType||'').endsWith('.Document')){
+   if(searchText(node.name||node.instance?.name).includes(term))result.push({...node});
+   continue;
+  }
+  const children=filterDocuments(node.children||node.items,term);
+  if(children.length)result.push({...node,children,...('items' in node?{items:children}:{})});
+ }
+ return result;
+}
+async function searchDocuments(nodes,query,read){
+ const seen=new Set();
+ async function visit(values,parentId){
+  const source=list(values),result=[];
+  async function inspect(original){
+   const node={...original};if(node.parentItemId==null&&parentId!=null)node.parentItemId=parentId;
+   if(node.itemType==='DOC'||(node.instance?.$amfType||node.$amfType||'').endsWith('.Document')){
+    return searchText(node.name||node.instance?.name).includes(searchText(query))?node:null;
+   }
+   if(!expandable(node))return null;
+   const identity=String(node.itemType)+':'+String(node.id);
+   if(seen.has(identity))return null;seen.add(identity);
+   let children=list(node.children||node.items);
+   if(!children.length){const fresh=await read(node,query);children=list(fresh?.items||fresh?.children);}
+   node.children=await visit(children,node.id);if('items' in node)node.items=node.children;
+   return node.children.length?node:null;
+  }
+  for(let i=0;i<source.length;i+=4)for(const node of await Promise.all(source.slice(i,i+4).map(inspect)))if(node)result.push(node);
+  return result;
+ }
+ return visit(nodes,null);
+}
 // The native search expands only the first branch. Resolve lazy folders before pruning.
 async function searchFields(nodes,query,read){
  const seen=new Set();
@@ -51,5 +85,5 @@ async function searchFields(nodes,query,read){
  return filterFields(await visit(nodes),query);
 }
 function iconKind(node){const field=fieldKind(node);if(field)return field;const type=String(node.itemType||'');if(type.startsWith('VER'))return String(node.iconName||'').includes('PUBLISHED')||node.instance?.published?'published':'version';if(type==='DOC')return 'document';if(type==='LAY'||type==='CAB'||type==='ROD'){const mode=node.instance?.layoutType?.data||node.layoutType?.data;return mode==='RELATORIO'||/relat[oó]rio/i.test(node.name||'')?'report':'screen';}if(type==='REG')return 'rule';if(type==='PAR')return 'parameter';if(type==='CAM'||(node.instance?.$amfType||'').endsWith('.Field'))return 'field';if(type.startsWith('R_'))return 'repository';return 'folder';}
-root.MVTreeModel={itemFromNode,expandable,iconKind,fieldKind,filterFields,searchFields};if(typeof module!=='undefined')module.exports=root.MVTreeModel;
+root.MVTreeModel={itemFromNode,expandable,iconKind,fieldKind,filterFields,searchFields,filterDocuments,searchDocuments};if(typeof module!=='undefined')module.exports=root.MVTreeModel;
 })(globalThis);

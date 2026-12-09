@@ -31,6 +31,34 @@ async function generateForPdf(client,source,beforeWrite=()=>{}){
  if(!isReport(report)||String(report.documentId)!==String(source.documentId)||String(report.parentItemId)!==String(source.parentItemId))throw Error('O MV retornou outro contexto após gerar. Confira o novo Relatório na árvore.');
  return report;
 }
+function matchScreen(doc,source,screen,report){
+ if(!isScreen(screen)||!isReport(report))throw Error('Selecione uma Tela e o Relatório recém-gerado da mesma versão.');
+ if(String(screen.documentId)!==String(report.documentId)||String(screen.parentItemId)!==String(report.parentItemId))throw Error('Tela e Relatório pertencem a versões diferentes.');
+ const width=Number(screen.width),height=Number(screen.bodyHeight),usable=Number(report.bandHeight);
+ if(!Number.isSafeInteger(width)||width<=0||!Number.isSafeInteger(height)||height<=0)throw Error('A Tela não tem largura e altura válidas para o Relatório.');
+ if(!Number.isFinite(usable)||usable<=0)throw Error('O MV não informou a altura útil da folha. Confira as guias de impressão antes de gerar o relatório.');
+ const sourcePage=source.querySelector('Page'),sourceColumn=source.querySelector('Row[pageSection="pagebody"] > Column');
+ const page=doc.querySelector('Page'),row=doc.querySelector('Row[pageSection="pagebody"]'),column=row?.querySelector('Column');
+ if(!sourcePage||!sourceColumn||!page||!row||!column)throw Error('Estrutura de página incompleta; o relatório gerado foi preservado para conferência.');
+ const outside=[...column.children].filter(node=>node.tagName!=='BAND'&&n(node,'y')+n(node,'height',0)>height);
+ if(outside.length)throw Error('O Relatório tem '+outside.length+' objeto(s) além de '+height+' px. Ajuste a Tela antes de gerar para não ocultar conteúdo.');
+ page.setAttribute('width',String(width));row.setAttribute('height',String(height));
+ const columnWidth=Number(sourceColumn.getAttribute('width'));
+ if(Number.isFinite(columnWidth)&&columnWidth>0)column.setAttribute('width',String(columnWidth));
+ const old=[...column.children].filter(node=>node.tagName==='BAND');
+ const removed=old.filter(b=>n(b,'y')>height).length;
+ for(const band of old)band.remove();
+ const imported=Number(source.documentElement.getAttribute('mvImportPages')||sourceColumn.getAttribute('mvImportPages'));
+ const targets=[];
+ for(let y=usable;y<height;y+=usable){targets.push(y);if(targets.length>500)throw Error('Relatório exige mais de 500 quebras; confira a altura da Tela.');}
+ if(Number.isInteger(imported)&&imported>1&&imported<=30)for(let k=1;k<imported;k++)if(k*960<height)targets.push(k*960);
+ targets.push(height);targets.sort((a,b)=>a-b);
+ for(const y of new Set(targets))if(![...column.children].some(node=>node.tagName==='BAND'&&n(node,'y')===y)){
+  const band=doc.createElement('BAND');band.setAttribute('y',String(y));column.append(band);
+ }
+ if(Number.isInteger(imported)&&imported>0&&imported<=30){doc.documentElement.setAttribute('mvImportPages',String(imported));column.setAttribute('mvImportPages',String(imported));}
+ return {width,height,removed,breaks:[...new Set(targets)]};
+}
 function limits(column,band,y,layout){
  const rows=[...column.children].filter(c=>c.tagName==='BAND'&&c!==band).sort((a,b)=>n(a,'y')-n(b,'y'));
  const anchor=band?n(band,'y'):y;const previous=rows.filter(c=>n(c,'y')<=anchor).slice(-1)[0],next=rows.find(c=>n(c,'y')>anchor);
@@ -96,7 +124,7 @@ function issues(doc,layout){const errors=paginationIssues(doc,layout);for(const 
  for(const object of band.parentElement?.children||[]){
   if(object.tagName==='BAND')continue;
   const top=n(object,'y'),height=n(object,'height',['CHECKBOX','RADIOBUTTON'].includes(object.tagName)?14:25),y=n(band,'y');
-  if(y>=top&&y<=top+height)errors.push('Quebra em '+y+' px cruza '+object.tagName+' '+(object.getAttribute('toolTip')||object.getAttribute('key')||object.getAttribute('id')||'')+' (de '+top+' a '+(top+height)+' px). Mova a quebra ou o conteúdo destacado em amarelo.');
+  if(y>top&&y<top+height)errors.push('Quebra em '+y+' px cruza '+object.tagName+' '+(object.getAttribute('toolTip')||object.getAttribute('key')||object.getAttribute('id')||'')+' (de '+top+' a '+(top+height)+' px). Mova a quebra ou o conteúdo destacado em amarelo.');
  }
  }return errors;}
 function breakMap(doc){return [...doc.querySelectorAll('BAND')].map(b=>{
@@ -108,7 +136,7 @@ function confirmBreaks(sent,saved,parse){
  if(JSON.stringify(before)!==JSON.stringify(after))throw Error('O MV não confirmou as quebras enviadas. Esperado: '+(before.map(b=>b.y).join(', ')||'nenhuma')+' px; retornado: '+(after.map(b=>b.y).join(', ')||'nenhuma')+' px. O desenho local foi mantido. Confira o relatório no original antes de recarregar; a gravação não foi confirmada.');
  return true;
 }
-function crossing(node){if(node.tagName==='BAND'||node.parentElement?.tagName!=='Column')return false;const y=n(node,'y'),height=n(node,'height',['CHECKBOX','RADIOBUTTON'].includes(node.tagName)?14:25);return [...node.parentElement.children].some(b=>b.tagName==='BAND'&&n(b,'y')>=y&&n(b,'y')<=y+height);}
+function crossing(node){if(node.tagName==='BAND'||node.parentElement?.tagName!=='Column')return false;const y=n(node,'y'),height=n(node,'height',['CHECKBOX','RADIOBUTTON'].includes(node.tagName)?14:25);return [...node.parentElement.children].some(b=>b.tagName==='BAND'&&n(b,'y')>y&&n(b,'y')<y+height);}
 async function deletionPlan(client,item){
  if(!isReport(item))throw Error('Selecione o nó Relatório que deseja excluir.');
  const layout=await client.layout(Number(item.id));
@@ -129,6 +157,6 @@ async function deleteReport(client,approved){
  if(array(version.items||version.children).some(v=>String(v.id)===String(fresh.layout.id)))throw Error('Exclusão enviada, mas o relatório ainda foi retornado pelo MV. Atualize a árvore antes de repetir.');
  return fresh.layout;
 }
-root.MVReportTools={isReport,isScreen,generationPlan,generateForPdf,limits,position,insert,complete,place,clampPosition,issues,paginationIssues,crossing,breakMap,confirmBreaks,deletionPlan,deleteReport};
+root.MVReportTools={isReport,isScreen,generationPlan,generateForPdf,matchScreen,limits,position,insert,complete,place,clampPosition,issues,paginationIssues,crossing,breakMap,confirmBreaks,deletionPlan,deleteReport};
 if(typeof module!=='undefined')module.exports=root.MVReportTools;
 })(globalThis);

@@ -144,6 +144,50 @@ header{background:linear-gradient(#3180b1,#165583 60%,#123e64);border-bottom-col
 .physicalSheet{position:relative!important;background:white!important;border:1px solid #808c96;box-shadow:0 1px 6px #0002;margin:16px auto 24px!important;overflow:visible!important}.physicalSheet>.physicalBody{position:absolute!important;left:0;width:100%;margin:0!important;overflow:visible!important}.physicalBody>.column{min-height:0!important;position:relative}.sheetReservation{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,#f3f6f8 0 6px,#fff 6px 12px);color:#637886;text-align:center;font:10px Arial;display:flex;align-items:center;justify-content:center;pointer-events:none}.sheetHeader{border-bottom:1px dashed #c7d1da}.sheetFooter{border-top:1px dashed #c7d1da}.sheetEnd{position:absolute;left:0;right:0;bottom:0;border-top:2px solid #238447;color:#176d35;text-align:right;font:10px Arial;background:#ffffffd9}.sheetMax{position:absolute;left:0;right:0;border-top:1px dashed #d29e46;pointer-events:none;text-align:right;font:10px Arial;color:#a27632}.physicalBody .sheetBand{width:100%!important}.physicalBody .column{background-color:#fff}#sheetEditing[aria-pressed=true]{border-color:#7aa48c;background:#e8f4ed}
 
 .physicalSheet .component.outsidePaper{outline:1px dashed #cc534d;background-color:#fff0f0}
+.sheetOverflowNotice{box-sizing:border-box;max-width:768px;margin:-12px auto 24px;padding:8px 10px;border:1px solid #d29e46;border-radius:4px;background:#fff5df;color:#694b15;font:12px Arial}
 .handle-se{right:0;bottom:0;left:auto;top:auto;cursor:se-resize}.handle-sw{left:0;bottom:0;right:auto;top:auto;cursor:sw-resize}.handle-ne{right:0;top:0;left:auto;bottom:auto;cursor:ne-resize}.handle-nw{left:0;top:0;right:auto;bottom:auto;cursor:nw-resize}.tableResizeHandle.handle-sw{left:-7px;bottom:-7px}.tableResizeHandle.handle-ne{right:-7px;top:-7px}.tableResizeHandle.handle-nw{left:-7px;top:-7px}.tableResizeHandle.handle-se{right:-7px;bottom:-7px}
 .multiSelectionBox{position:absolute;outline:2px solid #087cd5;pointer-events:none;z-index:18;box-sizing:border-box}.selectionScaleHandle{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #087cd5;pointer-events:auto;touch-action:none;z-index:19;box-shadow:0 1px 3px #0004}.selectionScaleHandle.handle-se{right:-6px;bottom:-6px}.selectionScaleHandle.handle-sw{left:-6px;bottom:-6px}.selectionScaleHandle.handle-ne{right:-6px;top:-6px}.selectionScaleHandle.handle-nw{left:-6px;top:-6px}.preview .multiSelectionBox{display:none}
 .selectionScaleHandle.handle-e{right:-6px;top:50%;bottom:auto;left:auto;transform:translateY(-50%);cursor:ew-resize}.selectionScaleHandle.handle-w{left:-6px;top:50%;bottom:auto;right:auto;transform:translateY(-50%);cursor:ew-resize}.selectionScaleHandle.handle-n{top:-6px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);cursor:ns-resize}.selectionScaleHandle.handle-s{bottom:-6px;left:50%;right:auto;top:auto;transform:translateX(-50%);cursor:ns-resize}
+.ruleConditionInputs{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}.ruleInput{display:flex;flex:1 1 140px;flex-direction:column;gap:5px}.ruleInput select,.ruleInput input{width:100%;box-sizing:border-box}.ruleConditions{border-collapse:collapse;width:100%;margin:12px 0;font-size:12px}.ruleConditions th,.ruleConditions td{border:1px solid #c8d6e8;padding:7px;text-align:left}.ruleConditions th{background:#e2edfb}.ruleConditions tr:nth-child(even){background:#f5f8fd}
+
+#saveItemInline[hidden],#savePropertiesHeader[hidden],#retryPropertySave[hidden]{display:none!important}
+#properties .propertyHeader{grid-template-columns:1fr 1fr;align-items:center;gap:4px}
+#propertySaveStatus{grid-column:1 / -1;font-size:10px;font-weight:normal;padding:3px;border:0;color:inherit}
+.uiRefresh #propertySaveStatus[data-state=saved],#propertySaveStatus[data-state=saved]{color:#176839!important}
+.uiRefresh #propertySaveStatus[data-state=error],#propertySaveStatus[data-state=error]{color:#a12525!important}
+#retryPropertySave{grid-column:1 / -1;justify-self:start}
+
+.ruleConditionInputs>.ruleInput:first-child{flex-basis:260px}.ruleConditions td{overflow-wrap:anywhere}
+
+/* Keep rule-disabled fields visible and distinguishable in Teste. */
+#testCanvas .testComponent.isDisabled{color:#9298a0!important}
+#testCanvas .isDisabled .mvControl:disabled{opacity:1;color:#9298a0!important;-webkit-text-fill-color:#9298a0;background:#f1f2f4;border-color:#c7ccd2;box-shadow:none;cursor:not-allowed}
+#testCanvas .isDisabled .mvControl[type=checkbox]:checked:after,#testCanvas .isDisabled .mvControl[type=radio]:checked:after{background:#a7adb5}
+#testCanvas .isDisabled .calendarButton{opacity:1;color:#a0a6ae;background:#f1f2f4;border-color:#c7ccd2}
+
+/* Preview switch is separate from configuration and refresh actions. */
+#editingTools .editorDataPreview{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%}
+#editorPreviewData{width:100%;min-height:34px;padding:8px 10px!important;border:1px solid #6b21a8!important;border-radius:7px;background:#7e22ce!important;color:#fff!important;font-size:12px!important;font-weight:bold;box-shadow:0 2px 4px #4c1d9526!important}
+#editorPreviewData[aria-pressed=true]{background:#16804a!important;border-color:#116c3d!important}
+#editorPreviewData:not(:disabled):hover{filter:brightness(1.12)}
+#editorPreviewData:focus-visible{outline:2px solid #7e22ce;outline-offset:3px}
+.editorPreviewActions{display:flex;flex-wrap:wrap;gap:5px}
+#editingTools .editorPreviewActions button{flex:1 1 90px;min-height:30px;white-space:normal}
+
+/* SQL action layout: parameters above, only validate/save below, close in footer. */
+.nativeFieldDialog.sqlActionDialog[open]{display:flex;flex-direction:column;min-height:min(450px,90vh);max-height:92vh}
+.sqlActionDialog .sqlActionHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sqlActionHeading p{flex:1 1 350px;margin:6px 0}
+.sqlActionHeading button{flex-shrink:0;margin-left:auto}
+.sqlActionDialog textarea.fieldSQL{display:block;width:100%;max-width:100%;margin:6px 0}
+.sqlActionButtons{display:flex;gap:6px;margin:6px 0}
+.nativeFieldDialog.sqlActionDialog>.sqlActionClose{align-self:flex-start;margin-top:auto;padding:5px 0;font-weight:bold;text-transform:uppercase;border:0}
+.nativeFieldDialog.sqlActionDialog{width:min(1000px,96vw)}
+.sqlActionEditor{display:grid;grid-template-columns:minmax(230px,32%) minmax(0,1fr);gap:10px;align-items:stretch}
+.sqlParameterPanel{display:flex;flex-direction:column;gap:5px;min-width:0}
+.sqlParameterSearch{display:flex;gap:4px}.sqlParameterSearch input{min-width:0;flex:1}
+.sqlParameterCatalog{min-height:170px;max-height:260px;overflow:auto;border:1px solid #c5d4e2;background:#f7fafd;padding:4px}
+.sqlParameterNode button{width:100%;padding:3px 5px;border:0;background:transparent;text-align:left;white-space:normal;color:#183b59}
+.sqlParameterNode button:hover,.sqlParameterNode button:focus-visible{background:#dbeafa}
+.sqlActionEditor textarea.fieldSQL{min-height:220px;height:auto;margin:0}
+@media(max-width:700px){.sqlActionEditor{grid-template-columns:1fr}.sqlParameterCatalog{max-height:160px}}
