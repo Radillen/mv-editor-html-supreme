@@ -108,6 +108,9 @@ header{background:linear-gradient(#3180b1,#165583 60%,#123e64);border-bottom-col
  background:#fff;box-shadow:inset 1px 1px 2px #0002}
 .mvDateControl>.calendarButton{width:16px;min-width:16px;height:16px;margin:0;padding:0;font:14px/14px Arial,sans-serif;border:1px solid #abb9c2;background:#f6f8f9}
 .mvObject>textarea.mvControl{padding:2px;line-height:inherit}
+.mvObject>.mvButtonControl{display:block;width:100%;height:100%;padding:2px 8px;border:1px solid #a8adb3;border-radius:2px;background:linear-gradient(#fff,#e7edf1);box-shadow:inset 0 1px 1px #0002;color:inherit;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.mvObject>.mvButtonControl:hover{border-color:#628ca8;background:linear-gradient(#fff,#d9e8f1)}
+.mvObject>.mvButtonControl:active{background:#d2e0e8;box-shadow:inset 0 1px 2px #0003}
 
 .mvObject.CHECKBOX,.mvObject.RADIOBUTTON{overflow:visible}
 
@@ -145,7 +148,7 @@ header{background:linear-gradient(#3180b1,#165583 60%,#123e64);border-bottom-col
 
 .physicalSheet .component.outsidePaper{outline:1px dashed #cc534d;background-color:#fff0f0}
 .sheetOverflowNotice{box-sizing:border-box;max-width:768px;margin:-12px auto 24px;padding:8px 10px;border:1px solid #d29e46;border-radius:4px;background:#fff5df;color:#694b15;font:12px Arial}
-.handle-se{right:0;bottom:0;left:auto;top:auto;cursor:se-resize}.handle-sw{left:0;bottom:0;right:auto;top:auto;cursor:sw-resize}.handle-ne{right:0;top:0;left:auto;bottom:auto;cursor:ne-resize}.handle-nw{left:0;top:0;right:auto;bottom:auto;cursor:nw-resize}.tableResizeHandle.handle-sw{left:-7px;bottom:-7px}.tableResizeHandle.handle-ne{right:-7px;top:-7px}.tableResizeHandle.handle-nw{left:-7px;top:-7px}.tableResizeHandle.handle-se{right:-7px;bottom:-7px}
+.handle-se{right:0;bottom:0;left:auto;top:auto;cursor:se-resize}.handle-sw{left:0;bottom:0;right:auto;top:auto;cursor:sw-resize}.handle-ne{right:0;top:0;left:auto;bottom:auto;cursor:ne-resize}.handle-nw{left:0;top:0;right:auto;bottom:auto;cursor:nw-resize}.handle-e{right:0;top:50%;left:auto;bottom:auto;transform:translateY(-50%);cursor:ew-resize}.handle-w{left:0;top:50%;right:auto;bottom:auto;transform:translateY(-50%);cursor:ew-resize}.handle-n{top:0;left:50%;right:auto;bottom:auto;transform:translateX(-50%);cursor:ns-resize}.handle-s{bottom:0;left:50%;right:auto;top:auto;transform:translateX(-50%);cursor:ns-resize}.tableResizeHandle.handle-sw{left:-7px;bottom:-7px}.tableResizeHandle.handle-ne{right:-7px;top:-7px}.tableResizeHandle.handle-nw{left:-7px;top:-7px}.tableResizeHandle.handle-se{right:-7px;bottom:-7px}
 .multiSelectionBox{position:absolute;outline:2px solid #087cd5;pointer-events:none;z-index:18;box-sizing:border-box}.selectionScaleHandle{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #087cd5;pointer-events:auto;touch-action:none;z-index:19;box-shadow:0 1px 3px #0004}.selectionScaleHandle.handle-se{right:-6px;bottom:-6px}.selectionScaleHandle.handle-sw{left:-6px;bottom:-6px}.selectionScaleHandle.handle-ne{right:-6px;top:-6px}.selectionScaleHandle.handle-nw{left:-6px;top:-6px}.preview .multiSelectionBox{display:none}
 .selectionScaleHandle.handle-e{right:-6px;top:50%;bottom:auto;left:auto;transform:translateY(-50%);cursor:ew-resize}.selectionScaleHandle.handle-w{left:-6px;top:50%;bottom:auto;right:auto;transform:translateY(-50%);cursor:ew-resize}.selectionScaleHandle.handle-n{top:-6px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);cursor:ns-resize}.selectionScaleHandle.handle-s{bottom:-6px;left:50%;right:auto;top:auto;transform:translateX(-50%);cursor:ns-resize}
 .ruleConditionInputs{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}.ruleInput{display:flex;flex:1 1 140px;flex-direction:column;gap:5px}.ruleInput select,.ruleInput input{width:100%;box-sizing:border-box}.ruleConditions{border-collapse:collapse;width:100%;margin:12px 0;font-size:12px}.ruleConditions th,.ruleConditions td{border:1px solid #c8d6e8;padding:7px;text-align:left}.ruleConditions th{background:#e2edfb}.ruleConditions tr:nth-child(even){background:#f5f8fd}
@@ -191,3 +194,5 @@ header{background:linear-gradient(#3180b1,#165583 60%,#123e64);border-bottom-col
 .sqlParameterNode button:hover,.sqlParameterNode button:focus-visible{background:#dbeafa}
 .sqlActionEditor textarea.fieldSQL{min-height:220px;height:auto;margin:0}
 @media(max-width:700px){.sqlActionEditor{grid-template-columns:1fr}.sqlParameterCatalog{max-height:160px}}
+
+#props .fieldMetadataControls{display:flex;flex-direction:column;gap:2px;min-width:0;padding:2px 0}#props .fieldMetadataControls select,#props .fieldMetadataControls input{width:100%;min-width:0;border:1px solid #c4d6e8;border-radius:4px;background:white;padding:3px}#props .fieldMetadataControls input[readonly]{background:#f3f6f9;color:#526274}

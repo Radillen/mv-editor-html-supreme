@@ -39,6 +39,15 @@ function control(n,{editable=false,disabled=false,onAnswer=()=>{},templateContex
  const current=previewValue!==undefined?String(previewValue):[...n.children].find(c=>c.tagName==='answer')?.textContent||'';
  if(tag==='IMAGE'){const rows=MVFieldTools.values(n),choice=rows.find(r=>r.selected)||rows[0],source=MVFieldTools.imageURL(current||n.getAttribute('source')||choice?.data,n.getAttribute('id'));if(source){const img=document.createElement('img');img.className='mvImageControl';img.src=source;img.alt=choice?.label||n.getAttribute('toolTip')||'Imagem do campo';wrap.append(img);}else{const empty=document.createElement('div');empty.className='mvImagePlaceholder';empty.textContent='▧';empty.title='Imagem: configure a Lista de Valores nas propriedades do campo';wrap.append(empty);}return wrap;}
  if(tag==='DATE'){const inner=document.createElement('div');inner.className='mvDateControl';const input=document.createElement('input');input.type='text';input.className='mvControl';input.placeholder='  /  /    ';input.maxLength=10;input.inputMode='numeric';input.value=current;input.readOnly=!editable;input.disabled=disabled;input.setAttribute('aria-label',n.getAttribute('toolTip')||n.getAttribute('key')||'Data');input.onchange=()=>{const m=input.value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/),d=m?new Date(+m[3],+m[2]-1,+m[1]):null,valid=!input.value||m&&d.getFullYear()===+m[3]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[1];input.setCustomValidity(valid?'':'Informe uma data válida no formato DD/MM/AAAA.');if(valid)onAnswer(input.value);else input.reportValidity();};const button=document.createElement('button');button.type='button';button.className='calendarButton';button.textContent='▦';button.title='Selecionar data';button.setAttribute('aria-label','Abrir calendário de '+(n.getAttribute('toolTip')||n.getAttribute('key')||'Data'));button.disabled=disabled;button.onpointerdown=e=>e.stopPropagation();button.onclick=e=>{e.stopPropagation();calendar(input,onAnswer);};inner.append(input,button);wrap.append(inner);return wrap;}
+ if(tag==='BUTTON'){
+  const button=document.createElement('button');
+  button.type='button';button.className='mvControl mvButtonControl';
+  button.textContent=n.getAttribute('text')||n.getAttribute('label')||n.getAttribute('caption')||n.getAttribute('description')||n.getAttribute('descricao')||n.getAttribute('toolTip')||n.getAttribute('key')||'Botão';
+  button.disabled=disabled;button.setAttribute('aria-label',button.textContent);
+  // Let the canvas receive pointerdown so selecting the button also shows resize handles.
+  button.onclick=e=>{e.stopPropagation();if(!disabled)onAnswer(button.textContent);};
+  wrap.append(button);return wrap;
+ }
  const input=document.createElement(tag==='TEXTAREA'?'textarea':tag==='COMBOBOX'?'select':'input');
  input.className='mvControl';
  if(!['TEXTAREA','COMBOBOX'].includes(tag))input.type=toggle?(tag==='RADIOBUTTON'?'radio':'checkbox'):'text';
